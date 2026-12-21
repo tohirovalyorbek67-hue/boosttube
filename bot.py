@@ -203,17 +203,33 @@ async def run_webhook(cfg: Config, bot: Bot, dp: Dispatcher) -> None:
     app.router.add_get("/health", health)
     setup_application(app, dp, bot=bot)
 
-    await bot.set_webhook(
-        url=f"{cfg.public_url}/webhook",
-        secret_token=cfg.webhook_secret or None,
-        allowed_updates=dp.resolve_used_update_types(),
-        drop_pending_updates=False,
-    )
+    # 1) Avval HTTP serverni ishga tushiramiz — port birinchi o'chadi,
+    #    health check tez o'tadi (Telegram API sekin javob bersa ham).
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", cfg.port)
     await site.start()
-    log.info("Webhook rejimida ishlayapti: %s (port %s)", cfg.public_url, cfg.port)
+    log.info("HTTP server ishga tushdi (port %s)", cfg.port)
+
+    # 2) Webhookni fon rejimida o'rnatamiz (retry bilan, serverni kutib qoldirmaydi)
+    async def _set_webhook() -> None:
+        for attempt in range(1, 6):
+            try:
+                await bot.set_webhook(
+                    url=f"{cfg.public_url}/webhook",
+                    secret_token=cfg.webhook_secret or None,
+                    allowed_updates=dp.resolve_used_update_types(),
+                    drop_pending_updates=False,
+                )
+                log.info("Webhook o'rnatildi: %s/webhook", cfg.public_url)
+                return
+            except Exception as e:  # noqa: BLE001
+                log.warning("set_webhook urinish %s/5 xato: %s", attempt, e)
+                await asyncio.sleep(3)
+        log.error("Webhookni o'rnatib bo'lmadi — loglarni tekshiring")
+
+    asyncio.create_task(_set_webhook())
+
     try:
         await asyncio.Event().wait()
     finally:
@@ -222,6 +238,10 @@ async def run_webhook(cfg: Config, bot: Bot, dp: Dispatcher) -> None:
 
 
 async def run_bot(cfg: Config) -> None:
+    log.info(
+        "BoostTube ishga tushmoqda… | webhook=%s | port=%s | data_dir=%s",
+        bool(cfg.public_url), cfg.port, cfg.data_dir,
+    )
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     db = Database(cfg.data_dir / "boosttube.db")
     await db.init()
@@ -233,8 +253,10 @@ async def run_bot(cfg: Config) -> None:
     await browser.start()
     smm = SMMClient(cfg.smm_api_url, cfg.smm_api_key) if cfg.smm_enabled else None
     bot, dp, _mgr = build_dispatcher(cfg, db, browser, smm)
-    me = await bot.get_me()
-    log.info("BoostTube v%s | bot: @%s | ownerlar: %s", __version__, me.username, sorted(cfg.owner_ids) or "YO'Q!")
+    # get_me — faqat log uchun; Telegram API sekin javob bersa bloklamasligi kerak
+    with suppress(Exception):
+        me = await asyncio.wait_for(bot.get_me(), timeout=25)
+        log.info("BoostTube v%s | bot: @%s | ownerlar: %s", __version__, me.username, sorted(cfg.owner_ids) or "YO'Q!")
     if not cfg.owner_ids:
         if cfg.allow_claim:
             log.warning(
