@@ -10,12 +10,11 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      # BotFather dan olingan token (Render dashboard da kiritiladi, git ga yozilmaydi)
+      # BotFather dan olingan token (Blueprint yaratishda so'raladi, git ga yozilmaydi)
       - key: BOT_TOKEN
         sync: false
-      # Ixtiyoriy: egasi Telegram ID (bo'sh qoldirilsa — botga birinchi /start yozgan egasi bo'ladi)
-      - key: OWNER_ID
-        sync: false
+      # OWNER_ID ni keyinroq (bot egasi aniqlangach) Render dashboard -> Environment
+      # bo'limida qo'shishingiz mumkin. /start yozgan birinchi foydalanuvchi egasi bo'ladi.
       # Render free: 512MB RAM — Chromium uchun 1 worker tavsiya etiladi
       - key: MAX_WORKERS
         value: "1"

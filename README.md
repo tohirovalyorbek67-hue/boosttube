@@ -118,7 +118,7 @@ Render free: 512 MB RAM, HTTPS domen avtomatik, `RENDER_EXTERNAL_URL` avtomatik 
    git push -u origin main
    ```
 2. [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → reponi ulang.
-3. Render `render.yaml` ni o'qiydi. `BOT_TOKEN` so'ralganda tokenni kiritasiz (u git ga yozilmaydi). `OWNER_ID` ni bo'sh qoldirsangiz ham bo'ladi — botga birinchi `/start` yozganingizda egasi bo'lasiz va `/id` bilan ID ni bilib, keyin Render → Environment → `OWNER_ID` ga qo'yasiz.
+3. Render `render.yaml` ni o'qiydi. `BOT_TOKEN` so'ralganda tokenni kiritasiz (u git ga yozilmaydi). `OWNER_ID` hozircha bo'sh — botga birinchi `/start` yozganingizda egasi bo'lasiz (ID ingiz bot xabarida ko'rinadi), keyin Render → Environment → `OWNER_ID` ga qo'shib qo'yasiz (shunda qayta ishga tushganda ham egasi saqlanadi).
 4. **Apply** → qurilish ~3–5 daqiqa (Chromium o'rnatiladi) → bot ishga tushadi.
 5. Telegramda botingizga `/start` yozing.
 
