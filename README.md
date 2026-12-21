@@ -93,6 +93,7 @@ python scripts/smoke_job.py         # run_view_job (2 ko'rish) + subscribe_one (
 | `PUBLIC_URL` | — | Webhook uchun tashqi HTTPS manzil. Render da `RENDER_EXTERNAL_URL` avtomatik olinadi |
 | `WEBHOOK_SECRET` | — | Webhook uchun maxfiy token (Render blueprint avtomatik generatsiya qiladi) |
 | `PORT` | — | Webhook server porti (Render o'zi beradi) |
+| `FORCE_POLLING` | — | `1` — polling boshlashdan oldin mavjud webhook ni majburan o'chiradi. Standart `0`: webhook o'rnatilgan bo'lsa polling ishga tushmaydi (Render'dagi nusxani tasodifan o'chirib qo'ymaslik uchun) |
 | `SMM_API_URL` / `SMM_API_KEY` | — | SMM panel (Perfect Panel / standart API v2) — yoqilsa menyuda «🏪 SMM» paydo bo'ladi |
 | `PROXY_TEST_CONCURRENCY` | — | Proksilarni bir vaqtda tekshirish soni (standart `15`) |
 | `LOG_LEVEL` | — | `INFO` (standart), `DEBUG` |

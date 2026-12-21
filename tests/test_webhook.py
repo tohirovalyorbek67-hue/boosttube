@@ -6,9 +6,11 @@ import httpx
 import pytest
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.base import BaseSession
 from aiogram.enums import ParseMode
+from aiogram.types import WebhookInfo
 
-from bot import run_webhook
+from bot import run_polling, run_webhook
 from boosttube.config import Config
 
 
@@ -80,3 +82,59 @@ async def test_webhook_server_health_and_secret():
         with pytest.raises(asyncio.CancelledError):
             await task
         await bot.session.close()
+
+
+class PollSession(BaseSession):
+    def __init__(self, webhook_url=""):
+        super().__init__()
+        self.webhook_url = webhook_url
+        self.calls = []
+
+    async def close(self):
+        pass
+
+    async def stream_content(self, *a, **kw):  # pragma: no cover
+        yield b""
+
+    async def make_request(self, bot, method, timeout=None):
+        name = type(method).__name__
+        self.calls.append(name)
+        if name == "GetWebhookInfo":
+            return WebhookInfo(
+                url=self.webhook_url, has_custom_certificate=False,
+                pending_update_count=0, max_connections=None,
+            )
+        return True
+
+
+async def test_polling_does_not_delete_active_webhook(monkeypatch):
+    cfg = Config(bot_token="123456:TEST")
+    bot = Bot(cfg.bot_token)
+    session = PollSession(webhook_url="https://boosttube.onrender.com/webhook")
+    bot.session = session
+    dp = Dispatcher()
+
+    with pytest.raises(SystemExit):
+        await run_polling(cfg, bot, dp)
+    assert session.calls == ["GetWebhookInfo"]  # webhook o'chirilmadi
+
+    # FORCE_POLLING=1 bo'lsa — eski webhook o'chiriladi va polling boshlanadi
+    cfg.force_polling = True
+    session.calls.clear()
+    polled = []
+
+    async def fake_start_polling(self, bot, **kw):
+        polled.append(kw)
+
+    monkeypatch.setattr(Dispatcher, "start_polling", fake_start_polling)
+    await run_polling(cfg, bot, dp)
+    assert session.calls == ["GetWebhookInfo", "DeleteWebhook", "SetMyCommands"]
+    assert len(polled) == 1 and "allowed_updates" in polled[0]
+
+    # webhook bo'lmasa — DeleteWebhook chaqirilmaydi
+    session2 = PollSession(webhook_url="")
+    bot.session = session2
+    cfg.force_polling = False
+    await run_polling(cfg, bot, dp)
+    assert session2.calls == ["GetWebhookInfo", "SetMyCommands"]
+    await bot.session.close()

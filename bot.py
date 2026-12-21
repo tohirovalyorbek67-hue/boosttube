@@ -165,7 +165,19 @@ def build_dispatcher(cfg: Config, db: Database, browser: BrowserManager, smm):
 
 
 async def run_polling(cfg: Config, bot: Bot, dp: Dispatcher) -> None:
-    await bot.delete_webhook(drop_pending_updates=False)
+    # Agar webhook o'rnatilgan bo'lsa (masalan, Render'dagi nusxa ishlayotgan bo'lsa),
+    # polling uni o'chirib yubormasligi kerak — aks holda production nusxa jim qoladi.
+    info = await bot.get_webhook_info()
+    if info.url:
+        if not cfg.force_polling:
+            log.error(
+                "Webhook o'rnatilgan: %s — polling rejimi u bilan birga ishlamaydi. "
+                "Agar bu eski webhook bo'lsa, FORCE_POLLING=1 qilib qayta ishga tushiring.",
+                info.url,
+            )
+            raise SystemExit(1)
+        log.warning("FORCE_POLLING=1 — eski webhook o'chirilmoqda: %s", info.url)
+        await bot.delete_webhook(drop_pending_updates=False)
     await bot.set_my_commands([
         BotCommand(command="start", description="Menyu"),
         BotCommand(command="menu", description="Asosiy menyu"),

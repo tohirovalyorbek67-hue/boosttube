@@ -42,6 +42,7 @@ class Config:
     low_bandwidth: bool = True
     smm_api_url: str = ""
     smm_api_key: str = ""
+    force_polling: bool = False
     allow_claim: bool = True
     log_level: str = "INFO"
     browsers_dir: Path = BASE_DIR / ".browsers"
@@ -88,6 +89,7 @@ def load_config() -> Config:
         low_bandwidth=_bool("LOW_BANDWIDTH", True),
         smm_api_url=os.getenv("SMM_API_URL", "").strip(),
         smm_api_key=os.getenv("SMM_API_KEY", "").strip(),
+        force_polling=_bool("FORCE_POLLING", False),
         allow_claim=_bool("ALLOW_CLAIM", True),
         log_level=os.getenv("LOG_LEVEL", "INFO").strip().upper(),
         browsers_dir=browsers_dir,
