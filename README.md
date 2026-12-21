@@ -141,7 +141,12 @@ docker run -d --name boosttube --restart unless-stopped \
 - `PUBLIC_URL` berilmasa bot **polling** rejimida ishlaydi (FadeHost, bot-hosting.net, VPS uchun qulay — 24/7, uyqu yo'q).
 - `PUBLIC_URL=https://domen` berilsa — webhook rejimida ishlaydi.
 
-**FadeHost / bot-hosting.net kabi ZIP yuklash hostlari:** `dist/boosttube-deploy.zip` faylini yuklang (`.env` siz, toza kod), Environment Variables bo'limiga `BOT_TOKEN` (va `OWNER_ID`) ni kiriting, start buyrug'i: `python bot.py` yoki Docker bo'lsa avtomatik `Dockerfile`. Bunday hostlarda RAM 256 MB bo'lishi mumkin — `MAX_WORKERS=1` qiling; ba'zi hostlar Chromium uchun yetarli RAM bermasa, bot ishga tushmasligi mumkin (loglarni tekshiring).
+**FadeHost / bot-hosting.net kabi ZIP yuklash hostlari:** `dist/` papkasida 2 ta tayyor arxiv bor:
+
+- `dist/boosttube-ready.zip` — kod + **to'ldirilgan `.env`** (BOT_TOKEN bor, `MAX_WORKERS=1`, `AUTO_INSTALL_BROWSER=1`). Panelga shu faylni yuklasangiz, qo'shimcha sozlashsiz darhol ishga tushadi. ⚠️ Ichida bot tokeni bor — hech kimga yubormang va ochiq joyga qo'ymang!
+- `dist/boosttube-deploy.zip` — `.env` siz toza kod (GitHub / Docker / ochiq joy uchun). Bunda `BOT_TOKEN` ni panelning Environment Variables bo'limiga kiritasiz.
+
+Start buyrug'i: `python bot.py` (yoki Docker bo'lsa avtomatik `Dockerfile`). Bunday hostlarda RAM 256 MB bo'lishi mumkin — `MAX_WORKERS=1` qiling; ba'zi hostlar Chromium uchun yetarli RAM bermasa yoki kerakli tizim kutubxonalari bo'lmasa, bot ishga tushmasligi mumkin (loglarni tekshiring; Docker varianti ishonchliroq).
 
 **Railway:** GitHub repo ni ulang → Railway `Dockerfile` ni avtomatik topadi → Variables: `BOT_TOKEN`, `OWNER_ID`, `MAX_WORKERS=1`, `AUTO_INSTALL_BROWSER=0` → Deploy. (Railway yangi hisoblarga cheklangan bepul kredit beradi.)
 
