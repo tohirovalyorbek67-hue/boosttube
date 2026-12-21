@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -79,7 +80,9 @@ def load_config() -> Config:
         data_dir=Path(os.getenv("DATA_DIR", str(BASE_DIR / "data"))),
         port=_int("PORT", 8080),
         public_url=public_url,
-        webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
+        # Telegram secret_token faqat [A-Za-z0-9_-] belgilarni qabul qiladi
+        # (Render generateValue base64 '+' va '/' berishi mumkin — tozalaymiz)
+        webhook_secret=re.sub(r"[^A-Za-z0-9_-]", "", os.getenv("WEBHOOK_SECRET", "").strip()),
         max_workers=max(1, _int("MAX_WORKERS", 2)),
         default_watch_seconds=max(10, _int("DEFAULT_WATCH_SECONDS", 45)),
         default_live_minutes=max(1, _int("DEFAULT_LIVE_MINUTES", 10)),
