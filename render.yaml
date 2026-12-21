@@ -1,0 +1,32 @@
+# Render.com Blueprint — bepul web service (Docker, webhook rejimi)
+# Ishlatish: GitHub repo ni Render Blueprint sifatida ulang yoki shu fayl orqali "New > Blueprint" qiling.
+services:
+  - type: web
+    name: boosttube
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # BotFather dan olingan token (Render dashboard da kiritiladi, git ga yozilmaydi)
+      - key: BOT_TOKEN
+        sync: false
+      # Ixtiyoriy: egasi Telegram ID (bo'sh qoldirilsa — botga birinchi /start yozgan egasi bo'ladi)
+      - key: OWNER_ID
+        sync: false
+      # Render free: 512MB RAM — Chromium uchun 1 worker tavsiya etiladi
+      - key: MAX_WORKERS
+        value: "1"
+      - key: DEFAULT_WATCH_SECONDS
+        value: "45"
+      - key: AUTO_INSTALL_BROWSER
+        value: "0"
+      - key: LOW_BANDWIDTH
+        value: "1"
+      - key: ALLOW_CLAIM
+        value: "1"
+      # Webhook uchun maxfiy kalit (avtomatik generatsiya qilinadi)
+      - key: WEBHOOK_SECRET
+        generateValue: true

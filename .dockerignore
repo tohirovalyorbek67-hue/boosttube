@@ -1,0 +1,25 @@
+# Git va muhit
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Lokal muhit va brauzerlar
+.venv/
+.browsers/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-journal
+*.log
+
+# Ma'lumotlar va testlar (konteynerda kerak emas)
+data/
+dist/
+tests/
+scripts/
+pytest.ini
+README.md

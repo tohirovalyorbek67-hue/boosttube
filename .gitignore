@@ -1,0 +1,10 @@
+.venv/
+.browsers/
+data/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-journal
+*.log
