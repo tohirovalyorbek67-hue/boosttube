@@ -13,8 +13,9 @@ services:
       # BotFather dan olingan token (Blueprint yaratishda so'raladi, git ga yozilmaydi)
       - key: BOT_TOKEN
         sync: false
-      # OWNER_ID ni keyinroq (bot egasi aniqlangach) Render dashboard -> Environment
-      # bo'limida qo'shishingiz mumkin. /start yozgan birinchi foydalanuvchi egasi bo'ladi.
+      # Bot egasining Telegram ID si (botga /start yozgan foydalanuvchi)
+      - key: OWNER_ID
+        value: "7609230890"
       # Render free: 512MB RAM — Chromium uchun 1 worker tavsiya etiladi
       - key: MAX_WORKERS
         value: "1"
