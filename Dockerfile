@@ -1,4 +1,5 @@
-FROM python:3.11-slim
+# bookworm (Debian 12) — Playwright 1.49 tizim paketlari aynan shu versiya uchun
+FROM python:3.11-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
