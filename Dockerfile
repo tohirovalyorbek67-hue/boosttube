@@ -19,7 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY . .
 
 RUN mkdir -p /data
-VOLUME ["/data"]
+# Eslatma: Railway docker VOLUME yo'riqnomasini qabul qilmaydi — /data ga volume
+# hosting panelidan ulanadi (Railway: Volume mount /data; Render: Disk mount /data).
 
 # 8080 — Render PORT ni o'zi beradi (odatda 10000); boshqa hostlarda 8080 ishlatiladi
 EXPOSE 8080
