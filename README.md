@@ -148,7 +148,15 @@ docker run -d --name boosttube --restart unless-stopped \
 
 Start buyrug'i: `python bot.py` (yoki Docker bo'lsa avtomatik `Dockerfile`). Bunday hostlarda RAM 256 MB bo'lishi mumkin — `MAX_WORKERS=1` qiling; ba'zi hostlar Chromium uchun yetarli RAM bermasa yoki kerakli tizim kutubxonalari bo'lmasa, bot ishga tushmasligi mumkin (loglarni tekshiring; Docker varianti ishonchliroq).
 
-**Railway:** GitHub repo ni ulang → Railway `Dockerfile` ni avtomatik topadi → Variables: `BOT_TOKEN`, `OWNER_ID`, `MAX_WORKERS=1`, `AUTO_INSTALL_BROWSER=0` → Deploy. (Railway yangi hisoblarga cheklangan bepul kredit beradi.)
+**Railway (CLI orqali tekshirilgan yo'l):** Railway `docker VOLUME` ni qabul qilmaydi — shuning uchun `Dockerfile` da volume yo'q, `/data` ga Railway Volume ulanadi. `PUBLIC_URL` berilmasa bot **polling** rejimida 24/7 ishlaydi (webhook bilan uxlab qolish yo'q). Bir vaqtda faqat bitta nusxa Telegram webhookiga egalik qilishi mumkin: Render nusxasi ishlayotgan bo'lsa, Railway'ga o'tishdan oldin uni **Suspend** qiling va eski webhookni o'chiring (`deleteWebhook`).
+
+1. Railway CLI ni o'rnating va kiring: `npm i -g @railway/cli` → `railway login --browserless` (chiqqan havola/kodni brauzerda tasdiqlang).
+2. Loyiha papkasida: `railway init --name boosttube` → `railway up -y --name boosttube --detach` (birinchi marta service yaratiladi).
+3. Volume: `railway volume add --mount-path /data`.
+4. Variables (`railway variable set ... --skip-deploys`): `BOT_TOKEN=...`, `OWNER_ID=<Telegram ID>`, `MAX_WORKERS=1`, `AUTO_INSTALL_BROWSER=0`, `LOW_BANDWIDTH=1`, `ALLOW_CLAIM=1`, `DATA_DIR=/data`. `PUBLIC_URL` bermang — polling rejimi ishlatiladi.
+5. `railway up -y --detach` → `railway logs` da `Polling rejimida ishlayapti…` va `Brauzer tayyor` chiqishini tekshiring.
+
+> Railway trial reja odatda cheklangan kredit beradi (masalan $5 / 30 kun) — tugasa servis to'xtaydi, shuning uchun Usage bo'limini kuzatib turing.
 
 ---
 
